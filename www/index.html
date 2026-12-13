@@ -1,1 +1,1282 @@
-temp
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hindi Calligraphy & Curve Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amita:wght@400;700&family=Arya:wght@400;700&family=Asar&family=Eczar:wght@400;700&family=Glegoo:wght@400;700&family=Gotu&family=Halant:wght@400;700&family=Hind:wght@400;700&family=Kalam:wght@400;700&family=Karma:wght@400;700&family=Khand:wght@400;700&family=Laila:wght@400;700&family=Martel:wght@400;700&family=Modak&family=Poppins:wght@400;700&family=Rozha+One&family=Sahitya:wght@400;700&family=Teko:wght@400;700&family=Tillana:wght@400;700&family=Tiro+Devanagari+Hindi&family=Yatra+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --card: #334155;
+    --accent: #f59e0b;
+    --accent2: #38bdf8;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+    --success: #10b981;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Hind', sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  header {
+    background: var(--panel);
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #334155;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 15px;
+    margin: 0;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .top-actions { display: flex; gap: 6px; }
+  button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  button:active { transform: scale(0.96); }
+  button.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+  button.success { background: var(--success); color: #000; border-color: var(--success); }
+  button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  button.active-mode { background: var(--accent2); color: #000; border-color: var(--accent2); }
+
+  /* Canvas Area */
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    background-color: #ffffff;
+    background-image: 
+      linear-gradient(45deg, #e2e8f0 25%, transparent 25%), 
+      linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), 
+      linear-gradient(45deg, transparent 75%, #e2e8f0 75%), 
+      linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    overflow: hidden;
+    min-height: 220px;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .canvas-hint {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(15, 23, 42, 0.75);
+    color: #fff;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    pointer-events: none;
+  }
+  .bg-toggle {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+  }
+
+  /* Quick Floating Bar for Selected Curve or Char */
+  .quick-edit-bar {
+    background: #0f172a;
+    border-top: 1px solid #334155;
+    padding: 6px 10px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .quick-edit-bar.visible { display: flex; }
+  .quick-edit-bar span { font-size: 11px; color: var(--accent2); font-weight: bold; }
+
+  /* Controls Container */
+  .controls-panel {
+    background: var(--panel);
+    border-top: 1px solid #334155;
+    max-height: 46dvh;
+    overflow-y: auto;
+    padding: 10px;
+    flex-shrink: 0;
+  }
+  .input-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  input[type="text"] {
+    flex: 1;
+    background: #0f172a;
+    border: 1px solid #475569;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 10px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .tab-btn {
+    flex: 1;
+    white-space: nowrap;
+    justify-content: center;
+    padding: 7px 8px;
+    font-size: 12px;
+    background: #0f172a;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Sliders & Grids */
+  .control-group {
+    margin-bottom: 10px;
+    background: #0f172a;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .control-label b { color: var(--text); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+  }
+  .font-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .font-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    padding: 8px;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .font-card.selected {
+    border-color: var(--accent);
+    background: rgba(245, 158, 11, 0.15);
+  }
+  .font-preview { font-size: 18px; color: #fff; margin-bottom: 2px; }
+  .font-name { font-size: 10px; color: var(--muted); }
+
+  /* Layer List */
+  .layer-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f172a;
+    border: 1px solid #334155;
+    padding: 7px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .layer-item.active-layer {
+    border-color: var(--accent);
+    background: rgba(245, 158, 11, 0.12);
+  }
+  .layer-title {
+    flex: 1;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .layer-btns { display: flex; gap: 4px; }
+  .row-flex { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✒️ हिंदी कैलीग्राफी स्टूडियो</h1>
+  <div class="top-actions">
+    <button id="modeSelectBtn" class="active-mode" onclick="setMode('select')">👆 एडिट</button>
+    <button id="modeBrushBtn" onclick="setMode('brush')">✒️ ब्रश/कर्व</button>
+    <button class="success" onclick="exportPNG()">⬇️ PNG</button>
+  </div>
+</header>
+
+<div class="canvas-wrap" id="canvasWrap">
+  <canvas id="artCanvas"></canvas>
+  <div class="canvas-hint" id="hintBox">अक्षर पर टैप करें या 2 उंगलियों से ज़ूम/रोटेट करें</div>
+  <button class="bg-toggle" onclick="toggleCanvasBg()">🌓 बैकग्राउंड</button>
+</div>
+
+<!-- Selected Curve Live Toolbar -->
+<div class="quick-edit-bar" id="curveEditBar">
+  <span>🎯 चुना कर्व:</span>
+  <div class="row-flex">
+    <button onclick="adjustCurveThickness(-2)">मोटाई -</button>
+    <button onclick="adjustCurveThickness(2)">मोटाई +</button>
+    <button onclick="adjustCurveTaper(-0.15)">पूंछ पतली</button>
+    <button onclick="adjustCurveTaper(0.15)">पूंछ मोटी</button>
+    <button class="danger" onclick="deleteSelectedCurve()">🗑️</button>
+  </div>
+</div>
+
+<!-- Selected Character Live Toolbar -->
+<div class="quick-edit-bar" id="charEditBar">
+  <span>🔤 चुना अक्षर:</span>
+  <div class="row-flex">
+    <button onclick="adjustCharScale(-0.1)">A-</button>
+    <button onclick="adjustCharScale(0.1)">A+</button>
+    <button onclick="adjustCharRot(-10)">↺</button>
+    <button onclick="adjustCharRot(10)">↻</button>
+    <button onclick="resetSelectedChar()">रीसेट</button>
+  </div>
+</div>
+
+<div class="controls-panel">
+  <!-- Direct Text Input -->
+  <div class="input-row">
+    <input type="text" id="hindiTextInput" value="श्री गणेशाय नमः" placeholder="यहाँ हिंदी शब्द लिखें...">
+    <button class="primary" onclick="addNewLayer()">➕ नई लेयर</button>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('tabFonts', this)">🔤 फॉन्ट्स</button>
+    <button class="tab-btn" onclick="openTab('tabCurve', this)">🔄 कर्व व टेढ़ा</button>
+    <button class="tab-btn" onclick="openTab('tabBrush', this)">✒️ कैलीग्राफी पेन</button>
+    <button class="tab-btn" onclick="openTab('tabLayers', this)">📚 लेयर्स (<span id="layerCount">1</span>)</button>
+  </div>
+
+  <!-- TAB 1: FONTS & STYLE -->
+  <div id="tabFonts" class="tab-content active">
+    <div class="row-flex" style="margin-bottom:8px;">
+      <label style="font-size:12px;">रंग: <input type="color" id="colorPicker" value="#111111" onchange="updateLayerProp('color', this.value)"></label>
+      <button id="stencilBtn" onclick="toggleStencil()">🔲 सिर्फ आउटलाइन (Stencil)</button>
+      <label style="background:#334155; padding:5px 8px; border-radius:8px; font-size:11px; cursor:pointer;">
+        📂 .TTF फॉन्ट जोड़ें
+        <input type="file" id="ttfUpload" accept=".ttf,.otf" style="display:none;" onchange="loadCustomTTF(event)">
+      </label>
+    </div>
+    <div class="font-grid" id="fontGrid"></div>
+  </div>
+
+  <!-- TAB 2: CURVE, SIZE & SKEW -->
+  <div id="tabCurve" class="tab-content">
+    <div class="control-group">
+      <div class="control-label"><span>राउंड शेप कर्व (-360° से +360°)</span><b id="valCurve">0°</b></div>
+      <input type="range" id="rangeCurve" min="-360" max="360" value="0" oninput="updateLayerProp('curve', Number(this.value))">
+    </div>
+    <div class="control-group">
+      <div class="control-label"><span>अक्षरों का साइज (Font Size)</span><b id="valSize">56px</b></div>
+      <input type="range" id="rangeSize" min="24" max="140" value="56" oninput="updateLayerProp('fontSize', Number(this.value))">
+    </div>
+    <div class="control-group">
+      <div class="control-label"><span>अक्षरों के बीच दूरी (Spacing)</span><b id="valSpacing">0px</b></div>
+      <input type="range" id="rangeSpacing" min="-15" max="50" value="0" oninput="updateLayerProp('spacing', Number(this.value))">
+    </div>
+    <div class="control-group">
+      <div class="control-label"><span>तिरछा झुकाव (Skew X - Italic)</span><b id="valSkewX">0°</b></div>
+      <input type="range" id="rangeSkewX" min="-45" max="45" value="0" oninput="updateLayerProp('skewX', Number(this.value))">
+    </div>
+    <div class="control-group">
+      <div class="control-label"><span>ऊँचा-नीचा टेढ़ा (Skew Y - Tilt)</span><b id="valSkewY">0°</b></div>
+      <input type="range" id="rangeSkewY" min="-45" max="45" value="0" oninput="updateLayerProp('skewY', Number(this.value))">
+    </div>
+    <button onclick="resetLayerTransforms()" style="width:100%; justify-content:center;">🔄 इस लेयर का कर्व व टेढ़ापन रीसेट करें</button>
+  </div>
+
+  <!-- TAB 3: CALLIGRAPHY BRUSH -->
+  <div id="tabBrush" class="tab-content">
+    <div class="row-flex" style="margin-bottom:8px;">
+      <button class="nib-btn active-mode" data-nib="chisel" onclick="selectNib('chisel', this)">✒️ 45° तिरछी कलम</button>
+      <button class="nib-btn" data-nib="swash" onclick="selectNib('swash', this)">〰️ नोकदार पूंछ</button>
+      <button class="nib-btn" data-nib="mono" onclick="selectNib('mono', this)">🖊️ एकसमान गोल</button>
+      <button class="nib-btn" data-nib="ribbon" onclick="selectNib('ribbon', this)">🎀 रिबन निब</button>
+    </div>
+    <div class="control-group">
+      <div class="control-label"><span>ब्रश की मोटाई (Brush Size)</span><b id="valBrushSize">12px</b></div>
+      <input type="range" id="rangeBrushSize" min="3" max="40" value="12" oninput="setBrushSize(Number(this.value))">
+    </div>
+    <div class="control-group">
+      <div class="control-label"><span>ऑटो-कर्व स्मूथिंग (Smoothness)</span><b id="valSmooth">80%</b></div>
+      <input type="range" id="rangeSmooth" min="10" max="100" value="80" oninput="brushSmooth = Number(this.value); document.getElementById('valSmooth').innerText = brushSmooth + '%'">
+    </div>
+    <div class="row-flex">
+      <button onclick="undoLastStroke()">↩️ आखिरी कर्व हटाएं</button>
+      <button class="danger" onclick="clearLayerStrokes()">🗑️ इस लेयर के सभी ब्रश कर्व हटाएं</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: MULTI-LAYERS -->
+  <div id="tabLayers" class="tab-content">
+    <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:12px; color:var(--muted);">किसी भी लेयर पर टैप करके उसे दोबारा एडिट करें:</span>
+      <button class="primary" onclick="addNewLayer()">➕ नई लेयर</button>
+    </div>
+    <div id="layersList"></div>
+  </div>
+</div>
+
+<script>
+const FONTS = [
+  { name: 'Rozha One (शाही बोल्ड)', family: 'Rozha One' },
+  { name: 'Kalam (हस्तलिखित कलम)', family: 'Kalam' },
+  { name: 'Amita (कैलीग्राफी)', family: 'Amita' },
+  { name: 'Yatra One (मॉडर्न कला)', family: 'Yatra One' },
+  { name: 'Tillana (ब्रश स्टाइल)', family: 'Tillana' },
+  { name: 'Modak (मोटा व गोल)', family: 'Modak' },
+  { name: 'Laila (सुंदर घुमाव)', family: 'Laila' },
+  { name: 'Tiro Devanagari (पारंपरिक)', family: 'Tiro Devanagari Hindi' },
+  { name: 'Eczar (क्लासिक)', family: 'Eczar' },
+  { name: 'Khand (तीखा पोस्टर)', family: 'Khand' },
+  { name: 'Teko (लंबा मॉडर्न)', family: 'Teko' },
+  { name: 'Sahitya (साहित्यिक)', family: 'Sahitya' },
+  { name: 'Arya (साफ़ व बोल्ड)', family: 'Arya' },
+  { name: 'Gotu (आकर्षक)', family: 'Gotu' },
+  { name: 'Halant (सुडौल)', family: 'Halant' },
+  { name: 'Karma (संतुलित)', family: 'Karma' }
+];
+
+const canvas = document.getElementById('artCanvas');
+const ctx = canvas.getContext('2d');
+let dpr = window.devicePixelRatio || 1;
+let canvasBgMode = 0; // 0: checker, 1: white, 2: dark
+
+let mode = 'select'; // 'select' or 'brush'
+let currentNib = 'chisel';
+let brushSize = 12;
+let brushSmooth = 80;
+
+// Layers State
+let layers = [];
+let activeLayerId = null;
+let selectedCharIdx = -1;
+let selectedStrokeIdx = -1;
+let selectedNodeIdx = -1; // 0: start, 1: ctrl, 2: end
+
+// Interaction State
+let isDragging = false;
+let dragTarget = null; // 'layer', 'char', 'node', 'drawing'
+let dragStart = { x: 0, y: 0 };
+let initialPinchDist = 0;
+let initialPinchAngle = 0;
+let initialPinchVal = { scale: 1, rot: 0, curve: 0, fontSize: 56 };
+let currentRawPoints = [];
+
+function createLayerObj(text = 'नया शब्द', yOffset = 0) {
+  return {
+    id: 'layer_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    text: text,
+    font: 'Rozha One',
+    fontSize: 56,
+    color: '#111111',
+    stencil: false,
+    curve: 0,
+    spacing: 0,
+    skewX: 0,
+    skewY: 0,
+    x: 0,
+    y: yOffset,
+    visible: true,
+    charOffsets: {}, // idx -> { dx, dy, scale, rot }
+    strokes: [] // { p0:{x,y}, p1:{x,y}, p2:{x,y}, nib, size, taper, color }
+  };
+}
+
+function getActiveLayer() {
+  return layers.find(l => l.id === activeLayerId) || layers[0];
+}
+
+// Hindi Grapheme Splitter (keeps matras attached to base consonant)
+function splitHindiGraphemes(str) {
+  if (!str) return [];
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    const segmenter = new Intl.Segmenter('hi', { granularity: 'grapheme' });
+    return Array.from(segmenter.segment(str), s => s.segment);
+  }
+  return Array.from(str);
+}
+
+function initApp() {
+  resizeCanvas();
+  window.addEventListener('resize', () => { resizeCanvas(); renderCanvas(); });
+
+  // Build Font Grid
+  const grid = document.getElementById('fontGrid');
+  FONTS.forEach(f => {
+    const card = document.createElement('div');
+    card.className = 'font-card';
+    card.dataset.font = f.family;
+    card.innerHTML = `<div class="font-preview" style="font-family:'${f.family}', sans-serif;">श्री गणेश</div><div class="font-name">${f.name}</div>`;
+    card.onclick = () => {
+      updateLayerProp('font', f.family);
+      highlightSelectedFont();
+    };
+    grid.appendChild(card);
+  });
+
+  // Create Initial Layer
+  const first = createLayerObj('श्री गणेशाय नमः', 0);
+  layers.push(first);
+  activeLayerId = first.id;
+
+  // Bind Text Input
+  const txtInput = document.getElementById('hindiTextInput');
+  txtInput.addEventListener('input', (e) => {
+    const l = getActiveLayer();
+    if (l) {
+      l.text = e.target.value;
+      selectedCharIdx = -1;
+      updateQuickBars();
+      renderLayersUI();
+      renderCanvas();
+    }
+  });
+
+  syncUIWithActiveLayer();
+  renderLayersUI();
+  renderCanvas();
+}
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvasWrap');
+  const rect = wrap.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function toggleCanvasBg() {
+  canvasBgMode = (canvasBgMode + 1) % 3;
+  const wrap = document.getElementById('canvasWrap');
+  if (canvasBgMode === 0) {
+    wrap.style.backgroundColor = '#ffffff';
+    wrap.style.backgroundImage = 'linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%)';
+  } else if (canvasBgMode === 1) {
+    wrap.style.backgroundImage = 'none';
+    wrap.style.backgroundColor = '#ffffff';
+  } else {
+    wrap.style.backgroundImage = 'none';
+    wrap.style.backgroundColor = '#0f172a';
+  }
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  document.getElementById('modeSelectBtn').classList.toggle('active-mode', mode === 'select');
+  document.getElementById('modeBrushBtn').classList.toggle('active-mode', mode === 'brush');
+  document.getElementById('hintBox').innerText = mode === 'brush'
+    ? 'उंगली या पेंसिल से कर्व/पूंछ खींचें — अपने आप स्मूथ हो जाएगा'
+    : 'अक्षर/कर्व बिंदु को खींचें या 2 उंगलियों से ज़ूम/रोटेट करें';
+  if (mode === 'brush') {
+    selectedCharIdx = -1;
+    openTab('tabBrush', document.querySelectorAll('.tab-btn')[2]);
+  }
+  updateQuickBars();
+  renderCanvas();
+}
+
+function openTab(tabId, btnEl) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if (btnEl) btnEl.classList.add('active');
+}
+
+// Layer Management
+function addNewLayer() {
+  const newY = (layers.length % 3) * 45 - 30;
+  const nl = createLayerObj('नया टेक्स्ट', newY);
+  layers.push(nl);
+  activeLayerId = nl.id;
+  selectedCharIdx = -1;
+  selectedStrokeIdx = -1;
+  syncUIWithActiveLayer();
+  renderLayersUI();
+  renderCanvas();
+}
+
+function selectLayer(id) {
+  activeLayerId = id;
+  selectedCharIdx = -1;
+  selectedStrokeIdx = -1;
+  syncUIWithActiveLayer();
+  renderLayersUI();
+  updateQuickBars();
+  renderCanvas();
+}
+
+function toggleLayerVis(id, e) {
+  e.stopPropagation();
+  const l = layers.find(x => x.id === id);
+  if (l) { l.visible = !l.visible; renderLayersUI(); renderCanvas(); }
+}
+
+function duplicateLayer(id, e) {
+  e.stopPropagation();
+  const src = layers.find(x => x.id === id);
+  if (!src) return;
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = 'layer_' + Date.now();
+  copy.y += 35;
+  layers.push(copy);
+  activeLayerId = copy.id;
+  syncUIWithActiveLayer();
+  renderLayersUI();
+  renderCanvas();
+}
+
+function deleteLayer(id, e) {
+  e.stopPropagation();
+  if (layers.length <= 1) return alert('कम से कम एक लेयर होना जरूरी है।');
+  layers = layers.filter(x => x.id !== id);
+  if (activeLayerId === id) activeLayerId = layers[layers.length - 1].id;
+  syncUIWithActiveLayer();
+  renderLayersUI();
+  renderCanvas();
+}
+
+function renderLayersUI() {
+  document.getElementById('layerCount').innerText = layers.length;
+  const list = document.getElementById('layersList');
+  list.innerHTML = '';
+  [...layers].reverse().forEach((l, idx) => {
+    const div = document.createElement('div');
+    div.className = 'layer-item' + (l.id === activeLayerId ? ' active-layer' : '');
+    div.onclick = () => selectLayer(l.id);
+    div.innerHTML = `
+      <div class="layer-title">${l.visible ? '🟢' : '⚪'} ${l.text || '(खाली लेयर)'}</div>
+      <div class="layer-btns">
+        <button onclick="toggleLayerVis('${l.id}', event)">${l.visible ? '👁️' : '🙈'}</button>
+        <button onclick="duplicateLayer('${l.id}', event)">📋</button>
+        <button class="danger" onclick="deleteLayer('${l.id}', event)">🗑️</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function syncUIWithActiveLayer() {
+  const l = getActiveLayer();
+  if (!l) return;
+  document.getElementById('hindiTextInput').value = l.text;
+  document.getElementById('colorPicker').value = l.color;
+  document.getElementById('stencilBtn').classList.toggle('active-mode', l.stencil);
+
+  document.getElementById('rangeCurve').value = l.curve;
+  document.getElementById('valCurve').innerText = l.curve + '°';
+
+  document.getElementById('rangeSize').value = l.fontSize;
+  document.getElementById('valSize').innerText = l.fontSize + 'px';
+
+  document.getElementById('rangeSpacing').value = l.spacing;
+  document.getElementById('valSpacing').innerText = l.spacing + 'px';
+
+  document.getElementById('rangeSkewX').value = l.skewX;
+  document.getElementById('valSkewX').innerText = l.skewX + '°';
+
+  document.getElementById('rangeSkewY').value = l.skewY;
+  document.getElementById('valSkewY').innerText = l.skewY + '°';
+
+  highlightSelectedFont();
+}
+
+function highlightSelectedFont() {
+  const l = getActiveLayer();
+  document.querySelectorAll('.font-card').forEach(c => {
+    c.classList.toggle('selected', l && c.dataset.font === l.font);
+  });
+}
+
+function updateLayerProp(prop, val) {
+  const l = getActiveLayer();
+  if (!l) return;
+  l[prop] = val;
+  if (prop === 'curve') document.getElementById('valCurve').innerText = val + '°';
+  if (prop === 'fontSize') document.getElementById('valSize').innerText = val + 'px';
+  if (prop === 'spacing') document.getElementById('valSpacing').innerText = val + 'px';
+  if (prop === 'skewX') document.getElementById('valSkewX').innerText = val + '°';
+  if (prop === 'skewY') document.getElementById('valSkewY').innerText = val + '°';
+  renderCanvas();
+}
+
+function toggleStencil() {
+  const l = getActiveLayer();
+  if (!l) return;
+  l.stencil = !l.stencil;
+  document.getElementById('stencilBtn').classList.toggle('active-mode', l.stencil);
+  renderCanvas();
+}
+
+function resetLayerTransforms() {
+  const l = getActiveLayer();
+  if (!l) return;
+  l.curve = 0; l.skewX = 0; l.skewY = 0; l.spacing = 0;
+  l.charOffsets = {};
+  syncUIWithActiveLayer();
+  renderCanvas();
+}
+
+// Custom TTF Loader
+function loadCustomTTF(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const fontName = 'CustomFont_' + Date.now();
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const fontFace = new FontFace(fontName, ev.target.result);
+    fontFace.load().then(loaded => {
+      document.fonts.add(loaded);
+      FONTS.unshift({ name: file.name.slice(0, 16), family: fontName });
+      const grid = document.getElementById('fontGrid');
+      const card = document.createElement('div');
+      card.className = 'font-card selected';
+      card.dataset.font = fontName;
+      card.innerHTML = `<div class="font-preview" style="font-family:'${fontName}';">श्री गणेश</div><div class="font-name">${file.name.slice(0,16)}</div>`;
+      card.onclick = () => { updateLayerProp('font', fontName); highlightSelectedFont(); };
+      grid.prepend(card);
+      updateLayerProp('font', fontName);
+      highlightSelectedFont();
+    });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// Character Quick Adjustments
+function adjustCharScale(delta) {
+  const l = getActiveLayer();
+  if (!l || selectedCharIdx < 0) return;
+  if (!l.charOffsets[selectedCharIdx]) l.charOffsets[selectedCharIdx] = { dx: 0, dy: 0, scale: 1, rot: 0 };
+  l.charOffsets[selectedCharIdx].scale = Math.max(0.3, Math.min(3, l.charOffsets[selectedCharIdx].scale + delta));
+  renderCanvas();
+}
+function adjustCharRot(delta) {
+  const l = getActiveLayer();
+  if (!l || selectedCharIdx < 0) return;
+  if (!l.charOffsets[selectedCharIdx]) l.charOffsets[selectedCharIdx] = { dx: 0, dy: 0, scale: 1, rot: 0 };
+  l.charOffsets[selectedCharIdx].rot += delta;
+  renderCanvas();
+}
+function resetSelectedChar() {
+  const l = getActiveLayer();
+  if (!l || selectedCharIdx < 0) return;
+  delete l.charOffsets[selectedCharIdx];
+  renderCanvas();
+}
+
+// Brush & Vector Curve Adjustments
+function selectNib(nib, btn) {
+  currentNib = nib;
+  document.querySelectorAll('.nib-btn').forEach(b => b.classList.remove('active-mode'));
+  btn.classList.add('active-mode');
+  const l = getActiveLayer();
+  if (l && selectedStrokeIdx >= 0 && l.strokes[selectedStrokeIdx]) {
+    l.strokes[selectedStrokeIdx].nib = nib;
+    renderCanvas();
+  }
+}
+
+function setBrushSize(sz) {
+  brushSize = sz;
+  document.getElementById('valBrushSize').innerText = sz + 'px';
+  const l = getActiveLayer();
+  if (l && selectedStrokeIdx >= 0 && l.strokes[selectedStrokeIdx]) {
+    l.strokes[selectedStrokeIdx].size = sz;
+    renderCanvas();
+  }
+}
+
+function adjustCurveThickness(delta) {
+  const l = getActiveLayer();
+  if (!l || selectedStrokeIdx < 0 || !l.strokes[selectedStrokeIdx]) return;
+  l.strokes[selectedStrokeIdx].size = Math.max(2, Math.min(60, l.strokes[selectedStrokeIdx].size + delta));
+  renderCanvas();
+}
+
+function adjustCurveTaper(delta) {
+  const l = getActiveLayer();
+  if (!l || selectedStrokeIdx < 0 || !l.strokes[selectedStrokeIdx]) return;
+  const st = l.strokes[selectedStrokeIdx];
+  st.taper = Math.max(0, Math.min(1.5, (st.taper !== undefined ? st.taper : 0.85) + delta));
+  renderCanvas();
+}
+
+function deleteSelectedCurve() {
+  const l = getActiveLayer();
+  if (!l || selectedStrokeIdx < 0) return;
+  l.strokes.splice(selectedStrokeIdx, 1);
+  selectedStrokeIdx = -1;
+  updateQuickBars();
+  renderCanvas();
+}
+
+function undoLastStroke() {
+  const l = getActiveLayer();
+  if (l && l.strokes.length > 0) {
+    l.strokes.pop();
+    selectedStrokeIdx = -1;
+    updateQuickBars();
+    renderCanvas();
+  }
+}
+
+function clearLayerStrokes() {
+  const l = getActiveLayer();
+  if (l) {
+    l.strokes = [];
+    selectedStrokeIdx = -1;
+    updateQuickBars();
+    renderCanvas();
+  }
+}
+
+function updateQuickBars() {
+  const curveBar = document.getElementById('curveEditBar');
+  const charBar = document.getElementById('charEditBar');
+  curveBar.classList.toggle('visible', selectedStrokeIdx >= 0);
+  charBar.classList.toggle('visible', selectedCharIdx >= 0 && selectedStrokeIdx < 0);
+}
+
+// Convert freehand points into clean Quadratic Bezier Curve (p0, p1, p2)
+function fitQuadraticCurve(pts) {
+  if (pts.length < 2) return null;
+  const p0 = { x: pts[0].x, y: pts[0].y };
+  const p2 = { x: pts[pts.length - 1].x, y: pts[pts.length - 1].y };
+  if (pts.length === 2) {
+    return { p0, p1: { x: (p0.x + p2.x) / 2, y: (p0.y + p2.y) / 2 }, p2 };
+  }
+  // Find point with maximum perpendicular deviation from chord p0-p2
+  let maxDist = -1;
+  let midPt = pts[Math.floor(pts.length / 2)];
+  const dx = p2.x - p0.x, dy = p2.y - p0.y;
+  const len = Math.hypot(dx, dy) || 1;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const dist = Math.abs(dy * pts[i].x - dx * pts[i].y + p2.x * p0.y - p2.y * p0.x) / len;
+    if (dist > maxDist) {
+      maxDist = dist;
+      midPt = pts[i];
+    }
+  }
+  // Quadratic Bezier passes through midPt at t=0.5 => p1 = 2*midPt - 0.5*(p0 + p2)
+  const smoothFactor = brushSmooth / 100;
+  const idealCtrlX = 2 * midPt.x - 0.5 * (p0.x + p2.x);
+  const idealCtrlY = 2 * midPt.y - 0.5 * (p0.y + p2.y);
+  const chordMidX = (p0.x + p2.x) / 2;
+  const chordMidY = (p0.y + p2.y) / 2;
+  const p1 = {
+    x: chordMidX + (idealCtrlX - chordMidX) * (0.4 + 0.6 * smoothFactor),
+    y: chordMidY + (idealCtrlY - chordMidY) * (0.4 + 0.6 * smoothFactor)
+  };
+  return { p0, p1, p2 };
+}
+
+// Render Single Vector Calligraphy Stroke
+function drawCalligraphyStroke(targetCtx, st, isSelected, isExport) {
+  const { p0, p1, p2, nib, size, color } = st;
+  const taper = st.taper !== undefined ? st.taper : (nib === 'swash' ? 0.95 : 0.2);
+  const steps = 45;
+  targetCtx.save();
+  targetCtx.fillStyle = color;
+  targetCtx.strokeStyle = color;
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const invT = 1 - t;
+    const x = invT * invT * p0.x + 2 * invT * t * p1.x + t * t * p2.x;
+    const y = invT * invT * p0.y + 2 * invT * t * p1.y + t * t * p2.y;
+
+    // Tangent vector
+    const tx = 2 * invT * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+    const ty = 2 * invT * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+    const tangentAngle = Math.atan2(ty, tx);
+
+    let radius = size / 2;
+    if (nib === 'swash') {
+      // Thick at start, tapering smoothly to sharp tip at end
+      radius = (size / 2) * Math.max(0.06, 1 - Math.pow(t, 1.3) * taper);
+    } else if (nib === 'chisel') {
+      // 45-degree nib angle modulation
+      const nibAngle = -Math.PI / 4;
+      const factor = 0.35 + 0.65 * Math.abs(Math.sin(tangentAngle - nibAngle));
+      radius = (size / 2) * factor * (1 - t * taper * 0.3);
+    } else if (nib === 'ribbon') {
+      const factor = 0.25 + 0.75 * Math.abs(Math.cos(tangentAngle));
+      radius = (size / 2) * factor;
+    } else {
+      // monoline
+      radius = (size / 2) * (1 - t * taper * 0.2);
+    }
+
+    targetCtx.beginPath();
+    if (nib === 'ribbon') {
+      targetCtx.save();
+      targetCtx.translate(x, y);
+      targetCtx.rotate(-Math.PI / 6);
+      targetCtx.rect(-radius, -radius * 0.35, radius * 2, radius * 0.7);
+      targetCtx.fill();
+      targetCtx.restore();
+    } else {
+      targetCtx.arc(x, y, Math.max(0.8, radius), 0, Math.PI * 2);
+      targetCtx.fill();
+    }
+  }
+
+  // Draw Control Handles when not exporting
+  if (!isExport && isSelected) {
+    targetCtx.strokeStyle = '#38bdf8';
+    targetCtx.lineWidth = 1.5;
+    targetCtx.setLineDash([4, 4]);
+    targetCtx.beginPath();
+    targetCtx.moveTo(p0.x, p0.y);
+    targetCtx.lineTo(p1.x, p1.y);
+    targetCtx.lineTo(p2.x, p2.y);
+    targetCtx.stroke();
+    targetCtx.setLineDash([]);
+
+    // Nodes
+    [p0, p1, p2].forEach((pt, idx) => {
+      targetCtx.beginPath();
+      targetCtx.arc(pt.x, pt.y, idx === 1 ? 8 : 7, 0, Math.PI * 2);
+      targetCtx.fillStyle = idx === 1 ? '#f59e0b' : '#38bdf8';
+      targetCtx.fill();
+      targetCtx.strokeStyle = '#0f172a';
+      targetCtx.lineWidth = 2;
+      targetCtx.stroke();
+    });
+  } else if (!isExport) {
+    // Subtle handle dots for easy selection
+    [p0, p2].forEach(pt => {
+      targetCtx.beginPath();
+      targetCtx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+      targetCtx.fillStyle = 'rgba(56, 189, 248, 0.7)';
+      targetCtx.fill();
+    });
+  }
+  targetCtx.restore();
+}
+
+// Compute Character Screen Positions for Hit-Testing & Rendering
+function computeLayerCharBoxes(layer, centerX, centerY) {
+  const chars = splitHindiGraphemes(layer.text);
+  if (chars.length === 0) return [];
+
+  ctx.save();
+  ctx.font = `${layer.fontSize}px "${layer.font}", sans-serif`;
+  const widths = chars.map(ch => ctx.measureText(ch).width + layer.spacing);
+  ctx.restore();
+
+  const totalWidth = widths.reduce((a, b) => a + b, 0);
+  const boxes = [];
+
+  if (Math.abs(layer.curve) < 2) {
+    // Straight / Skewed Layout
+    let curX = -totalWidth / 2;
+    chars.forEach((ch, i) => {
+      const w = widths[i];
+      const off = layer.charOffsets[i] || { dx: 0, dy: 0, scale: 1, rot: 0 };
+      const localX = curX + w / 2 + off.dx;
+      const localY = off.dy;
+
+      const radX = (layer.skewX * Math.PI) / 180;
+      const radY = (layer.skewY * Math.PI) / 180;
+      const sx = localX + localY * Math.tan(radX);
+      const sy = localY + localX * Math.tan(radY);
+
+      boxes.push({
+        char: ch,
+        x: centerX + layer.x + sx,
+        y: centerY + layer.y + sy,
+        angle: (off.rot * Math.PI) / 180,
+        scale: off.scale,
+        w: w,
+        h: layer.fontSize
+      });
+      curX += w;
+    });
+  } else {
+    // Circular / Arc Layout (-360 to +360)
+    const curveRad = (layer.curve * Math.PI) / 180;
+    const radius = Math.max(40, totalWidth / Math.abs(curveRad));
+    const isBottomArc = layer.curve < 0;
+    const sign = isBottomArc ? -1 : 1;
+    const arcCenterY = centerY + layer.y + sign * radius;
+
+    let accWidth = 0;
+    chars.forEach((ch, i) => {
+      const w = widths[i];
+      const off = layer.charOffsets[i] || { dx: 0, dy: 0, scale: 1, rot: 0 };
+      const midDist = accWidth + w / 2 - totalWidth / 2;
+      const theta = (midDist / radius) * sign;
+
+      const baseAngle = isBottomArc ? Math.PI / 2 : -Math.PI / 2;
+      const posAngle = baseAngle + theta;
+
+      const px = centerX + layer.x + Math.cos(posAngle) * radius + off.dx;
+      const py = arcCenterY + Math.sin(posAngle) * radius + off.dy;
+      const charRot = theta + (off.rot * Math.PI) / 180;
+
+      boxes.push({
+        char: ch,
+        x: px,
+        y: py,
+        angle: charRot,
+        scale: off.scale,
+        w: w,
+        h: layer.fontSize
+      });
+      accWidth += w;
+    });
+  }
+  return boxes;
+}
+
+function renderLayer(targetCtx, layer, width, height, isExport) {
+  if (!layer.visible) return;
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const isActive = (layer.id === activeLayerId);
+
+  const boxes = computeLayerCharBoxes(layer, centerX, centerY);
+  layer._cachedBoxes = boxes;
+
+  targetCtx.save();
+  targetCtx.font = `${layer.fontSize}px "${layer.font}", sans-serif`;
+  targetCtx.textAlign = 'center';
+  targetCtx.textBaseline = 'middle';
+
+  boxes.forEach((b, i) => {
+    targetCtx.save();
+    targetCtx.translate(b.x, b.y);
+    targetCtx.rotate(b.angle);
+    if (Math.abs(layer.curve) < 2 && (layer.skewX !== 0 || layer.skewY !== 0)) {
+      targetCtx.transform(1, Math.tan((layer.skewY * Math.PI)/180), Math.tan((layer.skewX * Math.PI)/180), 1, 0, 0);
+    }
+    targetCtx.scale(b.scale, b.scale);
+
+    if (layer.stencil) {
+      targetCtx.strokeStyle = layer.color;
+      targetCtx.lineWidth = 2;
+      targetCtx.strokeText(b.char, 0, 0);
+    } else {
+      targetCtx.fillStyle = layer.color;
+      targetCtx.fillText(b.char, 0, 0);
+    }
+
+    // Selection Highlight Box on Character
+    if (!isExport && isActive && i === selectedCharIdx) {
+      targetCtx.strokeStyle = '#f59e0b';
+      targetCtx.lineWidth = 1.5;
+      targetCtx.setLineDash([4, 3]);
+      targetCtx.strokeRect(-b.w / 2 - 4, -b.h / 2 - 4, b.w + 8, b.h + 8);
+    }
+    targetCtx.restore();
+  });
+
+  // Render Layer's Vector Calligraphy Strokes
+  layer.strokes.forEach((st, idx) => {
+    drawCalligraphyStroke(targetCtx, st, !isExport && isActive && idx === selectedStrokeIdx, isExport);
+  });
+
+  targetCtx.restore();
+}
+
+function renderCanvas() {
+  const width = canvas.width / dpr;
+  const height = canvas.height / dpr;
+  ctx.clearRect(0, 0, width, height);
+
+  layers.forEach(layer => renderLayer(ctx, layer, width, height, false));
+
+  // Render live freehand stroke while drawing
+  if (isDragging && dragTarget === 'drawing' && currentRawPoints.length > 1) {
+    const l = getActiveLayer();
+    ctx.save();
+    ctx.strokeStyle = l ? l.color : '#111';
+    ctx.lineWidth = brushSize;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(currentRawPoints[0].x, currentRawPoints[0].y);
+    for (let i = 1; i < currentRawPoints.length; i++) {
+      ctx.lineTo(currentRawPoints[i].x, currentRawPoints[i].y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// Export Clean Transparent PNG
+function exportPNG() {
+  const width = canvas.width / dpr;
+  const height = canvas.height / dpr;
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width = width * 2;
+  offCanvas.height = height * 2;
+  const offCtx = offCanvas.getContext('2d');
+  offCtx.scale(2, 2);
+
+  layers.forEach(layer => renderLayer(offCtx, layer, width, height, true));
+
+  const link = document.createElement('a');
+  link.download = 'hindi-calligraphy-' + Date.now() + '.png';
+  link.href = offCanvas.toDataURL('image/png');
+  link.click();
+}
+
+// Pointer & Multi-Touch Handling
+function getCanvasPos(touchOrEvent) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: touchOrEvent.clientX - rect.left,
+    y: touchOrEvent.clientY - rect.top
+  };
+}
+
+canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+canvas.addEventListener('touchend', handleTouchEnd);
+
+canvas.addEventListener('mousedown', (e) => {
+  const pos = getCanvasPos(e);
+  startSinglePointer(pos);
+});
+canvas.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  const pos = getCanvasPos(e);
+  moveSinglePointer(pos);
+});
+canvas.addEventListener('mouseup', () => endPointer());
+
+function handleTouchStart(e) {
+  e.preventDefault();
+  if (e.touches.length === 2) {
+    isDragging = false;
+    const p1 = getCanvasPos(e.touches[0]);
+    const p2 = getCanvasPos(e.touches[1]);
+    initialPinchDist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+    initialPinchAngle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+
+    const l = getActiveLayer();
+    if (!l) return;
+    if (selectedCharIdx >= 0) {
+      const off = l.charOffsets[selectedCharIdx] || { dx: 0, dy: 0, scale: 1, rot: 0 };
+      initialPinchVal = { scale: off.scale, rot: off.rot };
+    } else {
+      initialPinchVal = { fontSize: l.fontSize, curve: l.curve };
+    }
+    return;
+  }
+  if (e.touches.length === 1) {
+    startSinglePointer(getCanvasPos(e.touches[0]));
+  }
+}
+
+function handleTouchMove(e) {
+  e.preventDefault();
+  if (e.touches.length === 2) {
+    const p1 = getCanvasPos(e.touches[0]);
+    const p2 = getCanvasPos(e.touches[1]);
+    const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    const scaleRatio = dist / initialPinchDist;
+    const deltaDeg = ((angle - initialPinchAngle) * 180) / Math.PI;
+
+    const l = getActiveLayer();
+    if (!l) return;
+    if (selectedCharIdx >= 0) {
+      if (!l.charOffsets[selectedCharIdx]) l.charOffsets[selectedCharIdx] = { dx: 0, dy: 0, scale: 1, rot: 0 };
+      l.charOffsets[selectedCharIdx].scale = Math.max(0.3, Math.min(3, initialPinchVal.scale * scaleRatio));
+      l.charOffsets[selectedCharIdx].rot = initialPinchVal.rot + deltaDeg;
+    } else {
+      l.fontSize = Math.round(Math.max(24, Math.min(140, initialPinchVal.fontSize * scaleRatio)));
+      l.curve = Math.round(Math.max(-360, Math.min(360, initialPinchVal.curve + deltaDeg * 1.5)));
+      syncUIWithActiveLayer();
+    }
+    renderCanvas();
+    return;
+  }
+  if (e.touches.length === 1 && isDragging) {
+    moveSinglePointer(getCanvasPos(e.touches[0]));
+  }
+}
+
+function handleTouchEnd() {
+  endPointer();
+}
+
+function startSinglePointer(pos) {
+  const l = getActiveLayer();
+  if (!l) return;
+  dragStart = pos;
+  isDragging = true;
+
+  if (mode === 'brush') {
+    dragTarget = 'drawing';
+    currentRawPoints = [pos];
+    return;
+  }
+
+  // 1. Check Curve Control Nodes on Active Layer
+  for (let sIdx = l.strokes.length - 1; sIdx >= 0; sIdx--) {
+    const st = l.strokes[sIdx];
+    const pts = [st.p0, st.p1, st.p2];
+    for (let nIdx = 0; nIdx < pts.length; nIdx++) {
+      if (Math.hypot(pos.x - pts[nIdx].x, pos.y - pts[nIdx].y) < 22) {
+        selectedStrokeIdx = sIdx;
+        selectedNodeIdx = nIdx;
+        selectedCharIdx = -1;
+        dragTarget = 'node';
+        updateQuickBars();
+        renderCanvas();
+        return;
+      }
+    }
+  }
+
+  // 2. Check Character Hit on Active Layer
+  const boxes = l._cachedBoxes || [];
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const b = boxes[i];
+    if (Math.abs(pos.x - b.x) < (b.w * b.scale) / 2 + 10 && Math.abs(pos.y - b.y) < (b.h * b.scale) / 2 + 10) {
+      selectedCharIdx = i;
+      selectedStrokeIdx = -1;
+      dragTarget = 'char';
+      updateQuickBars();
+      renderCanvas();
+      return;
+    }
+  }
+
+  // 3. Otherwise drag entire active layer
+  selectedCharIdx = -1;
+  selectedStrokeIdx = -1;
+  dragTarget = 'layer';
+  updateQuickBars();
+  renderCanvas();
+}
+
+function moveSinglePointer(pos) {
+  const l = getActiveLayer();
+  if (!l) return;
+  const dx = pos.x - dragStart.x;
+  const dy = pos.y - dragStart.y;
+
+  if (dragTarget === 'drawing') {
+    currentRawPoints.push(pos);
+    renderCanvas();
+    return;
+  }
+  if (dragTarget === 'node' && selectedStrokeIdx >= 0) {
+    const st = l.strokes[selectedStrokeIdx];
+    const key = selectedNodeIdx === 0 ? 'p0' : (selectedNodeIdx === 1 ? 'p1' : 'p2');
+    st[key].x = pos.x;
+    st[key].y = pos.y;
+    renderCanvas();
+    return;
+  }
+  if (dragTarget === 'char' && selectedCharIdx >= 0) {
+    if (!l.charOffsets[selectedCharIdx]) l.charOffsets[selectedCharIdx] = { dx: 0, dy: 0, scale: 1, rot: 0 };
+    l.charOffsets[selectedCharIdx].dx += dx;
+    l.charOffsets[selectedCharIdx].dy += dy;
+    dragStart = pos;
+    renderCanvas();
+    return;
+  }
+  if (dragTarget === 'layer') {
+    l.x += dx;
+    l.y += dy;
+    l.strokes.forEach(st => {
+      st.p0.x += dx; st.p0.y += dy;
+      st.p1.x += dx; st.p1.y += dy;
+      st.p2.x += dx; st.p2.y += dy;
+    });
+    dragStart = pos;
+    renderCanvas();
+  }
+}
+
+function endPointer() {
+  if (isDragging && dragTarget === 'drawing') {
+    const l = getActiveLayer();
+    const curve = fitQuadraticCurve(currentRawPoints);
+    if (l && curve) {
+      l.strokes.push({
+        p0: curve.p0,
+        p1: curve.p1,
+        p2: curve.p2,
+        nib: currentNib,
+        size: brushSize,
+        taper: currentNib === 'swash' ? 0.95 : 0.25,
+        color: l.color
+      });
+      selectedStrokeIdx = l.strokes.length - 1;
+      selectedCharIdx = -1;
+      setMode('select'); // Auto-switch to select so nodes can be tweaked immediately
+    }
+  }
+  isDragging = false;
+  dragTarget = null;
+  currentRawPoints = [];
+  updateQuickBars();
+  renderCanvas();
+}
+
+window.onload = initApp;
+</script>
+</body>
+</html>
